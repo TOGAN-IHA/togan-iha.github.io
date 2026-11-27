@@ -7,6 +7,8 @@
 <meta name="description" content="TOGAN is the fixed-wing UAV team of Karamanoğlu Mehmetbey University, building an autonomous aircraft for the TEKNOFEST International UAV Competition.">
 <meta name="theme-color" content="#0E1A2B">
 <link rel="icon" type="image/svg+xml" href="assets/togan-emblem.svg">
+<link rel="alternate" hreflang="en" href="https://togan-iha.github.io/">
+<link rel="alternate" hreflang="tr" href="https://togan-iha.github.io/tr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600&display=swap">
@@ -40,6 +42,12 @@ h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppe
 .nav ul{display:flex;gap:28px;list-style:none}
 .nav ul a{text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);transition:color .2s}
 .nav ul a:hover{color:var(--gold-hi)}
+.nav .right{display:flex;align-items:center;gap:28px}
+.lang{display:inline-flex;border:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.08em}
+.lang a,.lang span{padding:5px 9px;text-decoration:none}
+.lang span{background:var(--gold);color:var(--navy)}
+.lang a{color:var(--muted)}
+.lang a:hover{color:var(--gold-hi)}
 @media (max-width:760px){.nav ul{display:none}}
 
 /* hero */
@@ -159,6 +167,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <nav class="nav" id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/togan-emblem.svg" alt=""><span class="wordmark">TOGAN</span></a>
+    <div class="right">
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#aircraft">Aircraft</a></li>
@@ -166,6 +175,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <li><a href="#team">Team</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <div class="lang" aria-label="Language"><span aria-current="true">EN</span><a href="tr/" lang="tr" hreflang="tr">TR</a></div>
+    </div>
   </div>
 </nav>
 
