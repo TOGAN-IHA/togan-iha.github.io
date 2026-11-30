@@ -124,6 +124,18 @@ section.block{padding:clamp(72px,10vw,120px) 0}
 .stack h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-text);font-weight:600}
 .stack p{margin-top:8px;font-size:15px;color:#D9DEE6}
 
+/* ground station shots */
+.gcs{margin-top:56px}
+.gcs-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:20px}
+.gcs-head h3{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:26px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold-hi)}
+.gcs-head p{color:var(--muted);font-size:14px;max-width:520px}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media (max-width:860px){.shots{grid-template-columns:1fr}}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:12px;background:#05080d;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.shots figcaption{margin-top:10px;font-size:14px;color:#D9DEE6}
+.shots figcaption b{font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-right:8px}
+
 /* team */
 .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #DDD6C4}
 @media (max-width:900px){.areas{grid-template-columns:repeat(2,1fr)}}
@@ -289,6 +301,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <div><h3>Araç üstü</h3><p>Ubuntu, ROS 2 Jazzy ve MAVROS çalıştıran Raspberry Pi 5.</p></div>
       <div><h3>Görüntü işleme</h3><p>Tek bir global shutter kamera üzerinde C++ OpenCV hattı.</p></div>
       <div><h3>Yer istasyonu</h3><p>Kendi C++ arayüzümüz: OpenGL, GLFW, Dear ImGui ve MAVSDK.</p></div>
+    </div>
+    <div class="gcs reveal">
+      <div class="gcs-head">
+        <h3>Yer istasyonumuz</h3>
+        <p>C++ yer istasyonumuzdan ekran görüntüleri: simülasyonda sekiz çizen bir görev uçuşu.</p>
+      </div>
+      <div class="shots">
+        <figure><a href="../assets/gcs/flight_tab.webp" target="_blank" rel="noopener"><img src="../assets/gcs/flight_tab.webp" width="1800" height="1109" alt="Yer istasyonu Uçuş sekmesi: yapay ufuk, sekiz rotalı canlı harita, uçağın 3B görünümü, göstergeler ve telemetri" loading="lazy"></a><figcaption><b>Uçuş</b>Canlı harita, 3B görünüm, göstergeler ve komutlar</figcaption></figure>
+        <figure><a href="../assets/gcs/mission_plan_tab.webp" target="_blank" rel="noopener"><img src="../assets/gcs/mission_plan_tab.webp" width="1800" height="1109" alt="Yer istasyonu Görev Planı sekmesi: haritada ara noktalar, düğüm düzenleyici ve görev listesi" loading="lazy"></a><figcaption><b>Görev planı</b>Haritada ara noktalar, düğüm düzenleyici ve yükleme</figcaption></figure>
+      </div>
     </div>
   </div>
 </section>

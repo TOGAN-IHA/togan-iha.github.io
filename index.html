@@ -124,6 +124,18 @@ section.block{padding:clamp(72px,10vw,120px) 0}
 .stack h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-text);font-weight:600}
 .stack p{margin-top:8px;font-size:15px;color:#D9DEE6}
 
+/* ground station shots */
+.gcs{margin-top:56px}
+.gcs-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:20px}
+.gcs-head h3{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:26px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold-hi)}
+.gcs-head p{color:var(--muted);font-size:14px;max-width:520px}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media (max-width:860px){.shots{grid-template-columns:1fr}}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:12px;background:#05080d;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.shots figcaption{margin-top:10px;font-size:14px;color:#D9DEE6}
+.shots figcaption b{font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-right:8px}
+
 /* team */
 .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #DDD6C4}
 @media (max-width:900px){.areas{grid-template-columns:repeat(2,1fr)}}
@@ -289,6 +301,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <div><h3>Onboard</h3><p>Raspberry Pi 5 with Ubuntu, ROS 2 Jazzy and MAVROS.</p></div>
       <div><h3>Vision</h3><p>C++ OpenCV pipeline on a single global-shutter camera.</p></div>
       <div><h3>Ground station</h3><p>Our own C++ dashboard: OpenGL, GLFW, Dear ImGui and MAVSDK.</p></div>
+    </div>
+    <div class="gcs reveal">
+      <div class="gcs-head">
+        <h3>Our ground station</h3>
+        <p>Screenshots from our C++ ground station, flying a figure-8 mission in simulation.</p>
+      </div>
+      <div class="shots">
+        <figure><a href="assets/gcs/flight_tab.webp" target="_blank" rel="noopener"><img src="assets/gcs/flight_tab.webp" width="1800" height="1109" alt="Ground station Flight tab: attitude indicator, live map of the figure-8 route, 3D view of the aircraft, gauges and telemetry" loading="lazy"></a><figcaption><b>Flight</b>Live map, 3D view, gauges and commands</figcaption></figure>
+        <figure><a href="assets/gcs/mission_plan_tab.webp" target="_blank" rel="noopener"><img src="assets/gcs/mission_plan_tab.webp" width="1800" height="1109" alt="Ground station Mission Plan tab: waypoints on the map, node editor and mission item list" loading="lazy"></a><figcaption><b>Mission plan</b>Waypoints on the map, node editor and upload</figcaption></figure>
+      </div>
     </div>
   </div>
 </section>
