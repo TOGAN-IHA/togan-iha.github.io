@@ -12,6 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600&display=swap">
+<script>
+// Theme before first paint: light, unless the visitor chose dark
+(function(){
+  var t=null; try{t=localStorage.getItem('togan-theme');}catch(e){}
+  document.documentElement.dataset.theme=t==='dark'?'dark':'light';
+})();
+</script>
 <style>
 :root{
   --navy:#0E1A2B; --navy-2:#132238; --navy-3:#1B2E4A; --line:#2A4066;
@@ -19,6 +26,13 @@
   --cream:#F7F4EC; --cream-2:#EFEAE0; --ink:#0E1A2B; --ink-2:#4A4F57;
   --text:#E8EDF5; --muted:#9FB0C8;
   --gutter:clamp(16px,5vw,64px);
+  --edge:#C9C2B0; --edge-2:#DDD6C4; --accent:#8A6A22; --mark:#C9A24A;
+}
+/* dark mode: the cream sections turn navy as well */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --cream:#132238; --ink:#E8EDF5; --ink-2:#9FB0C8;
+  --edge:#2A4066; --edge-2:#2A4066; --accent:#E2C277; --mark:#D4A847;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -48,6 +62,13 @@ h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppe
 .lang span{background:var(--gold);color:var(--navy)}
 .lang a{color:var(--muted)}
 .lang a:hover{color:var(--gold-hi)}
+.nav .tools{display:flex;align-items:center;gap:10px}
+.theme{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
+.theme:hover,.theme[aria-pressed="true"]{color:var(--gold-hi)}
+.theme:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.theme svg{width:16px;height:16px}
+.theme .sun,.theme[aria-pressed="true"] .moon{display:none}
+.theme[aria-pressed="true"] .sun{display:block}
 @media (max-width:760px){.nav ul{display:none}}
 
 /* hero */
@@ -79,18 +100,18 @@ h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppe
 /* sections */
 section.block{padding:clamp(72px,10vw,120px) 0}
 .light{background:var(--cream);color:var(--ink)}
-.light .kicker{color:#8A6A22}
+.light .kicker{color:var(--accent)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
 @media (max-width:900px){.two{grid-template-columns:1fr}}
 .about p{font-size:17px;margin-bottom:16px;max-width:560px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
-.stat{border:1px solid #C9C2B0;padding:16px}
+.stat{border:1px solid var(--edge);padding:16px}
 .stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:42px;line-height:1;color:var(--ink)}
 .stat span{font-size:13px;color:var(--ink-2)}
-.timeline{list-style:none;display:flex;flex-direction:column;gap:0;border-left:2px solid #C9A24A;margin-top:8px}
+.timeline{list-style:none;display:flex;flex-direction:column;gap:0;border-left:2px solid var(--mark);margin-top:8px}
 .timeline li{position:relative;padding:0 0 26px 26px}
-.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--cream);border:2px solid #C9A24A;transform:rotate(45deg)}
-.timeline .yr{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;color:#8A6A22;line-height:1}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--cream);border:2px solid var(--mark);transform:rotate(45deg)}
+.timeline .yr{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;color:var(--accent);line-height:1}
 .timeline strong{display:block;font-weight:600;margin-top:4px}
 .timeline span{color:var(--ink-2);font-size:15px}
 
@@ -137,18 +158,21 @@ section.block{padding:clamp(72px,10vw,120px) 0}
 .shots figcaption b{font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-right:8px}
 
 /* team */
-.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #DDD6C4}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--edge-2)}
 @media (max-width:900px){.areas{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.areas{grid-template-columns:1fr}}
-.areas div{padding:22px 22px 22px 0;border-bottom:1px solid #DDD6C4}
+.areas div{padding:22px 22px 22px 0;border-bottom:1px solid var(--edge-2)}
 .areas b{display:block;font-weight:600;font-size:17px}
 .areas span{color:var(--ink-2);font-size:14px}
-.areas i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:700;color:#8A6A22;font-size:15px;letter-spacing:.1em;display:block;margin-bottom:6px}
-.partners{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 40px;margin-top:56px;padding-top:36px;border-top:1px solid #DDD6C4}
-.partners p{width:100%}
-.partners img{height:72px;width:auto;object-fit:contain}
-.partners img.wide{height:auto;width:170px}
-@media (max-width:520px){.partners{justify-content:center}.partners img{height:58px}.partners img.wide{width:140px}}
+.areas i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--accent);font-size:15px;letter-spacing:.1em;display:block;margin-bottom:6px}
+.partners{margin-top:52px}
+.partners ul{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:36px clamp(20px,4vw,56px);margin-top:30px}
+.partners li{display:flex;align-items:center;justify-content:center;height:100px}
+.partners img{width:auto;height:auto;max-width:100%;max-height:100%}
+.partners .mta{max-height:80px}
+.partners .kapsulx{width:210px}
+.partners .on-dark{display:none}
+@media (max-width:760px){.partners ul{grid-template-columns:repeat(2,1fr);justify-content:stretch}.partners li{height:88px}.partners .mta{max-height:70px}}
 
 /* contact */
 .contact{text-align:center}
@@ -161,6 +185,10 @@ section.block{padding:clamp(72px,10vw,120px) 0}
 .links svg{width:18px;height:18px;flex:none}
 footer{border-top:1px solid var(--line);padding:26px 0;font-size:13px;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+[data-theme="dark"] .partners .on-light{display:none}
+[data-theme="dark"] .partners .on-dark{display:block}
+[data-theme="dark"] #aircraft .shots img{filter:brightness(.86)}
 
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
 .reveal.in{opacity:1;transform:none}
@@ -187,7 +215,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <li><a href="#team">Team</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <div class="lang" aria-label="Language"><span aria-current="true">EN</span><a href="tr/" lang="tr" hreflang="tr">TR</a></div>
+    <div class="tools">
+      <button class="theme" id="theme" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.7.7 0 0 0-.9-.9 10 10 0 1 0 13.1 13.1.7.7 0 0 0-.9-.9z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      </button>
+      <div class="lang" aria-label="Language"><span aria-current="true">EN</span><a href="tr/" lang="tr" hreflang="tr">TR</a></div>
+    </div>
     </div>
   </div>
 </nav>
@@ -220,7 +254,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
         <p>Our aircraft finds colour-coded targets on the ground with its own camera and drops payloads onto them, with no pilot input. <em>Togan</em> is an old Turkic word for falcon; our motto is <em>Göklerin Doğanı</em>, “falcon of the skies”.</p>
       </div>
       <div class="stats">
-        <div class="stat"><b>8</b><span>members, incl. advisor</span></div>
+        <div class="stat"><b>7</b><span>team members</span></div>
         <div class="stat"><b>3</b><span>engineering disciplines</span></div>
         <div class="stat"><b>≤ 4 kg</b><span>take-off weight</span></div>
       </div>
@@ -241,9 +275,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <div class="wrap two">
     <div class="reveal">
       <div class="viewer">
-        <canvas id="model" aria-label="Interactive 3D concept model of the TGN-01 aircraft. Drag to rotate." role="img"></canvas>
+        <canvas id="model" aria-label="Interactive 3D model of the TGN-01 aircraft, made from our CAD. Drag to rotate." role="img"></canvas>
         <div class="tag">TGN-01</div>
-        <div class="hint">Concept model · drag to rotate</div>
+        <div class="hint">CAD model · drag to rotate</div>
       </div>
     </div>
     <div class="reveal">
@@ -252,15 +286,27 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <div class="rule"></div>
       <p style="color:#D9DEE6;margin-bottom:22px">An autonomous fixed-wing aircraft built around two computers: a flight controller that keeps it in the air, and an onboard computer that sees the ground and decides where to drop.</p>
       <table class="specs">
-        <tr><th scope="row">Type</th><td>Fixed-wing, runway take-off</td></tr>
+        <tr><th scope="row">Type</th><td>Fixed-wing, electric pusher, runway take-off</td></tr>
+        <tr><th scope="row">Wingspan · length</th><td>1.90 m · 1.38 m</td></tr>
         <tr><th scope="row">Take-off weight</th><td>≤ 4 kg</td></tr>
-        <tr><th scope="row">Payload</th><td>2 drop payloads</td></tr>
-        <tr><th scope="row">Autopilot</th><td>Pixhawk 6C · PX4</td></tr>
+        <tr><th scope="row">Structure</th><td>Carbon-fibre body · balsa-rib and foam wing · balsa-skinned tail</td></tr>
+        <tr><th scope="row">Payload</th><td>2 drop payloads, carried inside the body</td></tr>
+        <tr><th scope="row">Autopilot</th><td>Pixhawk 6C Mini · PX4</td></tr>
         <tr><th scope="row">Onboard computer</th><td>Raspberry Pi 5 · ROS 2</td></tr>
         <tr><th scope="row">Vision</th><td>Global-shutter camera · OpenCV</td></tr>
         <tr><th scope="row">Navigation</th><td>RTK GNSS · airspeed · LiDAR</td></tr>
         <tr><th scope="row">Safety</th><td>Encrypted links · kill switch ≤ 2 s</td></tr>
       </table>
+    </div>
+  </div>
+  <div class="wrap gcs reveal">
+    <div class="gcs-head">
+      <h3>Built to come apart</h3>
+      <p>The aircraft splits into modules that join without tools and pack into one cylindrical transport case.</p>
+    </div>
+    <div class="shots">
+      <figure><a href="assets/aircraft/aircraft.webp" target="_blank" rel="noopener"><img src="assets/aircraft/aircraft.webp" width="1600" height="992" alt="Computer render of the aircraft standing on its landing gear, seen from the front left" loading="lazy"></a><figcaption><b>Assembled</b>Shoulder wing, winglets and a propeller behind the tail</figcaption></figure>
+      <figure><a href="assets/aircraft/modules.webp" target="_blank" rel="noopener"><img src="assets/aircraft/modules.webp" width="1600" height="992" alt="Computer render of the aircraft taken apart: two wing halves, body, tail module, landing gear, electronics and two payloads" loading="lazy"></a><figcaption><b>Modules</b>Two wing halves, body, tail module, landing gear and payloads</figcaption></figure>
     </div>
   </div>
 </section>
@@ -297,7 +343,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <div class="rule"></div>
     </div>
     <div class="stack reveal">
-      <div><h3>Flight</h3><p>Pixhawk 6C running PX4, configured with QGroundControl.</p></div>
+      <div><h3>Flight</h3><p>Pixhawk 6C Mini running PX4, configured with QGroundControl.</p></div>
       <div><h3>Onboard</h3><p>Raspberry Pi 5 with Ubuntu, ROS 2 Jazzy and MAVROS.</p></div>
       <div><h3>Vision</h3><p>C++ OpenCV pipeline on a single global-shutter camera.</p></div>
       <div><h3>Ground station</h3><p>Our own C++ dashboard: OpenGL, GLFW, Dear ImGui and MAVSDK.</p></div>
@@ -321,7 +367,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <div class="kicker">05 · Our team</div>
       <h2>What we work on</h2>
       <div class="rule"></div>
-      <p style="max-width:620px;margin-bottom:30px">Each of our six team members leads one part of the aircraft, from the wing to the ground station.</p>
+      <p style="max-width:620px;margin-bottom:30px">Our seven team members (three in electrical-electronics, three in computer science and one in aerospace engineering) share these six areas, from the wing to the ground station.</p>
     </div>
     <div class="areas reveal">
       <div><i>AERO</i><b>Aerodynamics &amp; structure</b><span>Wing design, CAD, composites, 3D printing</span></div>
@@ -333,10 +379,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     </div>
     <div class="partners reveal">
       <p class="kicker">Our partners</p>
-      <img src="assets/partners/kmu.png" alt="Karamanoğlu Mehmetbey University" loading="lazy">
-      <img src="assets/partners/teknofest.png" alt="TEKNOFEST" loading="lazy">
-      <img src="assets/partners/mta.png" alt="Milli Teknoloji Atölyeleri" loading="lazy">
-      <img class="wide" src="assets/partners/kapsulx.png" alt="KapsülX Teknoloji Platformu" loading="lazy">
+      <ul>
+        <li><img class="kmu" src="assets/partners/kmu.png" alt="Karamanoğlu Mehmetbey University" loading="lazy"></li>
+        <li><img class="teknofest" src="assets/partners/teknofest.png" alt="TEKNOFEST" loading="lazy"></li>
+        <li><img class="mta on-light" src="assets/partners/mta.png" alt="Milli Teknoloji Atölyeleri" loading="lazy"><img class="mta on-dark" src="assets/partners/mta-dark.png" alt="Milli Teknoloji Atölyeleri" loading="lazy"></li>
+        <li><img class="kapsulx on-light" src="assets/partners/kapsulx.png" alt="KapsülX Teknoloji Platformu" loading="lazy"><img class="kapsulx on-dark" src="assets/partners/kapsulx-dark.png" alt="KapsülX Teknoloji Platformu" loading="lazy"></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -360,6 +408,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </footer>
 
 <script>
+// Dark mode button
+(function(){
+  const root=document.documentElement, b=document.getElementById('theme');
+  const show=()=>b.setAttribute('aria-pressed',root.dataset.theme==='dark');
+  show();
+  b.addEventListener('click',()=>{
+    root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'; show();
+    try{localStorage.setItem('togan-theme',root.dataset.theme);}catch(e){}
+  });
+})();
 // Nav background + scroll reveal (works without WebGL)
 (function(){
   const nav=document.getElementById('nav');
@@ -375,6 +433,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const GOLD = 0xD4A847, GOLD_HI = 0xF3D58A, NAVY = 0x0E1A2B;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -384,65 +445,21 @@ function webglOK(){
 }
 if(!webglOK()){ document.documentElement.classList.add('no-webgl'); throw new Error('WebGL unavailable'); }
 
-/* ---------- Aircraft model (concept, built from primitives) ---------- */
-function planform(points){ const s=new THREE.Shape(); points.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y)); s.closePath(); return s; }
-function surface(points, thick, mat){
-  const g=new THREE.ExtrudeGeometry(planform(points),{depth:thick,bevelEnabled:true,bevelThickness:thick*.35,bevelSize:thick*.35,bevelSegments:2,steps:1});
-  g.rotateX(Math.PI/2); g.translate(0,thick/2,0);
-  return new THREE.Mesh(g,mat);
-}
-function buildAircraft(){
+/* ---------- Aircraft model: our CAD (MECHANICS/V1.0/cad/export_web.py) ---------- */
+// Nose to +Z, up +Y, origin at the centre of gravity. Drawn 5.6 units wide for the real 1.90 m span.
+const model=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('assets/aircraft/togan.glb');
+model.catch(e=>console.error('Aircraft model did not load',e));
+function buildAircraft(reflection){
   const plane=new THREE.Group();
-  const body=new THREE.MeshStandardMaterial({color:0xF2EEE4,roughness:.45,metalness:.15});
-  const navy=new THREE.MeshStandardMaterial({color:0x1B2E4A,roughness:.5,metalness:.3});
-  const gold=new THREE.MeshStandardMaterial({color:GOLD,roughness:.3,metalness:.8,emissive:0x3a2a08});
-  const glass=new THREE.MeshStandardMaterial({color:0x0b1320,roughness:.1,metalness:.9});
-
-  // Fuselage: lathe profile along +Z (nose forward)
-  const prof=[[0,-2.05],[0.12,-2.0],[0.22,-1.6],[0.3,-0.9],[0.32,-0.2],[0.3,0.5],[0.2,1.2],[0.1,1.75],[0.05,1.9],[0,1.92]]
-    .map(([r,z])=>new THREE.Vector2(r,-z)).reverse();
-  const fg=new THREE.LatheGeometry(prof,40); fg.rotateX(Math.PI/2);
-  const fus=new THREE.Mesh(fg,body); plane.add(fus);
-
-  // Canopy / avionics hatch
-  const can=new THREE.Mesh(new THREE.SphereGeometry(.22,24,16,0,Math.PI*2,0,Math.PI/2),glass);
-  can.scale.set(1,.6,2.6); can.position.set(0,.22,.75); plane.add(can);
-
-  // Main wing (tapered), span ~5.6
-  const wingPts=[[-2.8,-0.05],[-0.2,0.55],[0.2,0.55],[2.8,-0.05],[2.8,-0.45],[0.2,-0.55],[-0.2,-0.55],[-2.8,-0.45]];
-  const wing=surface(wingPts,.07,body); wing.position.set(0,.18,.25); plane.add(wing);
-  // Gold wing-tip accents
-  [-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.06,.1,.42),gold); t.position.set(2.82*s,.2,0); plane.add(t);});
-  // Navy stripe on wing
-  const stripe=new THREE.Mesh(new THREE.BoxGeometry(5.0,.012,.08),navy); stripe.position.set(0,.235,.05); plane.add(stripe);
-
-  // Horizontal tail
-  const ht=surface([[-1.0,0],[-0.1,0.3],[0.1,0.3],[1.0,0],[1.0,-0.25],[-1.0,-0.25]],.05,body); ht.position.set(0,.05,-1.75); plane.add(ht);
-  // Vertical fin
-  const finShape=planform([[0,0],[0.55,0],[0.2,0.75],[0.0,0.75]]);
-  const fin=new THREE.Mesh(new THREE.ExtrudeGeometry(finShape,{depth:.05,bevelEnabled:false}),navy);
-  fin.rotation.y=Math.PI/2; fin.position.set(-.025,.12,-1.45); plane.add(fin);
-  const finTip=new THREE.Mesh(new THREE.BoxGeometry(.06,.05,.25),gold); finTip.position.set(0,.88,-1.78); plane.add(finTip);
-
-  // Spinner + propeller (nose)
-  const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,24),gold); sp.rotation.x=Math.PI/2; sp.position.z=2.05; plane.add(sp);
-  const prop=new THREE.Group(); prop.position.z=1.98;
-  const bladeG=new THREE.BoxGeometry(.09,.75,.02);
-  [0,Math.PI].forEach(a=>{const b=new THREE.Mesh(bladeG,navy); b.position.y=.38; const h=new THREE.Group(); h.add(b); h.rotation.z=a; prop.add(h);});
-  plane.add(prop);
-  // Faint prop disc for motion feel
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(.78,40),new THREE.MeshBasicMaterial({color:GOLD_HI,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
-  disc.position.z=1.97; plane.add(disc);
-
-  // Camera pod under fuselage (single downward camera)
-  const pod=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.08,20),glass); pod.position.set(0,-.3,.5); plane.add(pod);
-  // Two payloads under the wing
-  [[-.9,0xC0392B],[.9,0x2E6FD8]].forEach(([x,c])=>{
-    const p=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.25,6,14),new THREE.MeshStandardMaterial({color:c,roughness:.5}));
-    p.rotation.x=Math.PI/2; p.position.set(x,.02,.15); plane.add(p);
-  });
-  plane.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
-  plane.userData.prop=prop;
+  plane.userData.prop=new THREE.Group(); // stands in until the model has loaded
+  model.then(g=>{
+    const m=g.scene.clone(true); m.scale.setScalar(5.6/1.9); plane.add(m);
+    m.traverse(o=>{if(o.isMesh){o.material=o.material.clone(); o.material.envMap=reflection; o.material.envMapIntensity=.4;}});
+    const prop=m.getObjectByName('prop'); plane.userData.prop=prop;
+    // Faint prop disc for motion feel
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(.178,48),new THREE.MeshBasicMaterial({color:GOLD_HI,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));
+    disc.position.copy(prop.position); m.add(disc);
+  },()=>{});
   return plane;
 }
 
@@ -458,6 +475,10 @@ function makeRenderer(canvas){
   r.outputColorSpace=THREE.SRGBColorSpace;
   r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.05;
   return r;
+}
+// Soft reflections on the aircraft only, so the dark carbon body stands out from the navy background
+function reflections(renderer){
+  const pm=new THREE.PMREMGenerator(renderer), tex=pm.fromScene(new RoomEnvironment(),.04).texture; pm.dispose(); return tex;
 }
 function fit(renderer,camera,canvas){
   const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -514,7 +535,7 @@ function whenVisible(el,cb){ // cb(true/false) on visibility change
   scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xF3D58A,size:.7,transparent:true,opacity:.55,fog:false})));
 
   // Aircraft
-  const plane=buildAircraft(); plane.scale.setScalar(2.1); scene.add(plane);
+  const plane=buildAircraft(reflections(renderer)); plane.scale.setScalar(2.1); scene.add(plane);
 
   // Lemniscate of Bernoulli: foci at ±a/√2 = poles
   const A=POLE_X*Math.SQRT2, ALT=13;
@@ -585,9 +606,9 @@ function whenVisible(el,cb){ // cb(true/false) on visibility change
   const renderer=makeRenderer(canvas);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(35,4/3,.1,100);
-  camera.position.set(6.5,3.6,7.5);
-  lights(scene,1.1);
-  const plane=buildAircraft(); scene.add(plane);
+  camera.position.set(5.9,3.2,6.8);
+  lights(scene,.8);
+  const plane=buildAircraft(reflections(renderer)); scene.add(plane);
   // Gold base ring + shadow
   const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.26,96),new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.5,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2; ring.position.y=-1.1; scene.add(ring);
