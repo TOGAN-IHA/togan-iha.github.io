@@ -119,6 +119,15 @@ section.block{padding:clamp(72px,10vw,120px) 0}
 .viewer{position:relative;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#1D3152 0%,var(--navy-2) 70%);border:1px solid var(--line)}
 #model{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 #model:active{cursor:grabbing}
+#model:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+#sky,#model{opacity:0;transition:opacity 1s ease}
+#sky.ready,#model.ready{opacity:1}
+.viewer .explode{position:absolute;right:12px;top:10px;padding:7px 13px;background:rgba(14,26,43,.7);border:1px solid var(--gold);color:var(--gold-hi);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.viewer .explode:hover,.viewer .explode[aria-pressed="true"]{background:var(--gold);color:var(--navy)}
+.viewer .explode:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.viewer .part{position:absolute;left:0;top:0;padding:2px 7px;background:rgba(14,26,43,.78);border-left:2px solid var(--gold);color:var(--text);font-size:12px;line-height:1.4;white-space:nowrap;pointer-events:none;opacity:0}
+.viewer .leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;fill:var(--gold-hi);stroke:var(--gold-hi);stroke-width:1;stroke-opacity:.55}
+@media (max-width:760px){.viewer .part{font-size:10px;padding:1px 5px}}
 .viewer .tag{position:absolute;left:14px;top:12px;font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.16em;font-size:14px;color:var(--gold-text)}
 .viewer .hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--muted)}
 .specs{width:100%;border-collapse:collapse;margin-top:6px}
@@ -275,9 +284,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <div class="wrap two">
     <div class="reveal">
       <div class="viewer">
-        <canvas id="model" aria-label="TGN-01 hava aracının CAD tasarımımızdan üretilen etkileşimli 3B modeli. Döndürmek için sürükleyin." role="img"></canvas>
+        <canvas id="model" tabindex="0" aria-label="TGN-01 hava aracının CAD tasarımımızdan üretilen etkileşimli 3B modeli. Döndürmek için sürükleyin." role="img"></canvas>
         <div class="tag">TGN-01</div>
         <div class="hint">CAD modeli · döndürmek için sürükleyin</div>
+        <button class="explode" id="explode" type="button" aria-pressed="false" data-open="Parçalara ayır" data-close="Birleştir" hidden>Parçalara ayır</button>
       </div>
     </div>
     <div class="reveal">
@@ -430,210 +440,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 })();
 </script>
 
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-
-const GOLD = 0xD4A847, GOLD_HI = 0xF3D58A, NAVY = 0x0E1A2B;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function webglOK(){
-  try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; }
-}
-if(!webglOK()){ document.documentElement.classList.add('no-webgl'); throw new Error('WebGL unavailable'); }
-
-/* ---------- Aircraft model: our CAD (MECHANICS/V1.0/cad/export_web.py) ---------- */
-// Nose to +Z, up +Y, origin at the centre of gravity. Drawn 5.6 units wide for the real 1.90 m span.
-const model=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../assets/aircraft/togan.glb');
-model.catch(e=>console.error('Aircraft model did not load',e));
-function buildAircraft(reflection){
-  const plane=new THREE.Group();
-  plane.userData.prop=new THREE.Group(); // stands in until the model has loaded
-  model.then(g=>{
-    const m=g.scene.clone(true); m.scale.setScalar(5.6/1.9); plane.add(m);
-    m.traverse(o=>{if(o.isMesh){o.material=o.material.clone(); o.material.envMap=reflection; o.material.envMapIntensity=.4;}});
-    const prop=m.getObjectByName('prop'); plane.userData.prop=prop;
-    // Faint prop disc for motion feel
-    const disc=new THREE.Mesh(new THREE.CircleGeometry(.178,48),new THREE.MeshBasicMaterial({color:GOLD_HI,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));
-    disc.position.copy(prop.position); m.add(disc);
-  },()=>{});
-  return plane;
-}
-
-function lights(scene, strength=1){
-  scene.add(new THREE.HemisphereLight(0xcfe0ff,0x0b1320,.9*strength));
-  const sun=new THREE.DirectionalLight(0xffe8b8,2.2*strength); sun.position.set(-18,30,20); scene.add(sun);
-  const rim=new THREE.DirectionalLight(0x8fb2ff,.8*strength); rim.position.set(20,10,-30); scene.add(rim);
-  return sun;
-}
-function makeRenderer(canvas){
-  const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-  r.setPixelRatio(Math.min(devicePixelRatio,2));
-  r.outputColorSpace=THREE.SRGBColorSpace;
-  r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.05;
-  return r;
-}
-// Soft reflections on the aircraft only, so the dark carbon body stands out from the navy background
-function reflections(renderer){
-  const pm=new THREE.PMREMGenerator(renderer), tex=pm.fromScene(new RoomEnvironment(),.04).texture; pm.dispose(); return tex;
-}
-function fit(renderer,camera,canvas){
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  if(!w||!h) return;
-  const c=renderer.domElement;
-  if(c.width!==Math.floor(w*renderer.getPixelRatio())||c.height!==Math.floor(h*renderer.getPixelRatio())){
-    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  }
-}
-function whenVisible(el,cb){ // cb(true/false) on visibility change
-  if(!('IntersectionObserver' in window)){cb(true);return;}
-  new IntersectionObserver(es=>cb(es[0].isIntersecting),{threshold:0}).observe(el);
-}
-
-/* ---------- Hero scene: figure-8 between two poles ---------- */
-(function hero(){
-  const canvas=document.getElementById('sky');
-  const renderer=makeRenderer(canvas);
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(NAVY);
-  scene.fog=new THREE.Fog(NAVY,70,150);
-  const camera=new THREE.PerspectiveCamera(42,1,.1,400);
-  lights(scene);
-
-  // Ground: soft navy disc + gold grid
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(500,64),new THREE.MeshStandardMaterial({color:0x0f1d31,roughness:1}));
-  ground.rotation.x=-Math.PI/2; scene.add(ground);
-  const grid=new THREE.GridHelper(260,52,GOLD,GOLD); grid.material.transparent=true; grid.material.opacity=.09; grid.position.y=.02; scene.add(grid);
-  // Runway
-  const runway=new THREE.Mesh(new THREE.PlaneGeometry(6,60),new THREE.MeshStandardMaterial({color:0x22334d,roughness:.9}));
-  runway.rotation.x=-Math.PI/2; runway.position.set(0,.03,26); scene.add(runway);
-  for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.PlaneGeometry(.3,2.4),new THREE.MeshBasicMaterial({color:0x6b7d99})); d.rotation.x=-Math.PI/2; d.position.set(0,.04,2+i*5.2); scene.add(d);}
-
-  // Poles (150 m apart in real life; scaled)
-  const POLE_X=24;
-  [-POLE_X,POLE_X].forEach(x=>{
-    const p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,9,16),new THREE.MeshStandardMaterial({color:0xE8EDF5,roughness:.5}));
-    p.position.set(x,4.5,0); scene.add(p);
-    const top=new THREE.Mesh(new THREE.SphereGeometry(.45,20,14),new THREE.MeshBasicMaterial({color:GOLD_HI})); top.position.set(x,9.2,0); scene.add(top);
-    const glow=new THREE.PointLight(GOLD_HI,6,18,2); glow.position.set(x,9.2,0); scene.add(glow);
-    const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.6,48),new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.35,side:THREE.DoubleSide}));
-    ring.rotation.x=-Math.PI/2; ring.position.set(x,.05,0); scene.add(ring);
-  });
-  // Mission 2 targets
-  const tBlue=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({color:0x2E6FD8}));
-  tBlue.rotation.x=-Math.PI/2; tBlue.position.set(-34,.05,-26); scene.add(tBlue);
-  const tRed=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({color:0xC0392B}));
-  tRed.rotation.x=-Math.PI/2; tRed.position.set(30,.05,-34); scene.add(tRed);
-
-  // Stars
-  const sg=new THREE.BufferGeometry(); const sp=[];
-  for(let i=0;i<500;i++){const r=180+Math.random()*60,th=Math.random()*Math.PI*2,ph=Math.random()*Math.PI*.42; sp.push(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)+10,r*Math.sin(ph)*Math.sin(th));}
-  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
-  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xF3D58A,size:.7,transparent:true,opacity:.55,fog:false})));
-
-  // Aircraft
-  const plane=buildAircraft(reflections(renderer)); plane.scale.setScalar(2.1); scene.add(plane);
-
-  // Lemniscate of Bernoulli: foci at ±a/√2 = poles
-  const A=POLE_X*Math.SQRT2, ALT=13;
-  const pathAt=(t,out)=>{const s=Math.sin(t),c=Math.cos(t),d=1+s*s; return out.set(A*c/d, ALT+Math.sin(t*2)*1.2, A*s*c/d);};
-
-  // Path guide (dashed gold) + trail
-  const guidePts=[]; const tmp=new THREE.Vector3();
-  for(let i=0;i<=400;i++){pathAt(i/400*Math.PI*2,tmp); guidePts.push(tmp.clone());}
-  const guide=new THREE.Line(new THREE.BufferGeometry().setFromPoints(guidePts),new THREE.LineDashedMaterial({color:GOLD,dashSize:.9,gapSize:.9,transparent:true,opacity:.35}));
-  guide.computeLineDistances(); scene.add(guide);
-  const TRAIL=90; const trailPos=new Float32Array(TRAIL*3), trailCol=new Float32Array(TRAIL*3);
-  const tg=new THREE.BufferGeometry(); tg.setAttribute('position',new THREE.BufferAttribute(trailPos,3)); tg.setAttribute('color',new THREE.BufferAttribute(trailCol,3));
-  const trail=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true})); scene.add(trail);
-  const gHi=new THREE.Color(GOLD_HI), bg=new THREE.Color(NAVY);
-  for(let i=0;i<TRAIL;i++){const c=gHi.clone().lerp(bg,i/TRAIL); trailCol.set([c.r,c.g,c.b],i*3);}
-
-  const p0=new THREE.Vector3(),p1=new THREE.Vector3(),p2=new THREE.Vector3();
-  let t=0.6, prevYaw=null, roll=0, mx=0, my=0, visible=true, last=performance.now();
-  // seed trail
-  pathAt(t,p0); for(let i=0;i<TRAIL;i++) trailPos.set([p0.x,p0.y,p0.z],i*3);
-
-  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5;},{passive:true});
-  whenVisible(canvas,v=>{visible=v; if(v){last=performance.now();}});
-
-  const SPEED=0.16; // rad/s along the curve
-  function update(dt){
-    t+=dt*SPEED;
-    pathAt(t,p0); pathAt(t+.01,p1);
-    plane.position.copy(p0);
-    const dir=p1.clone().sub(p0).normalize();
-    const yaw=Math.atan2(dir.x,dir.z);
-    let dYaw=prevYaw===null?0:yaw-prevYaw; if(dYaw>Math.PI)dYaw-=2*Math.PI; if(dYaw<-Math.PI)dYaw+=2*Math.PI;
-    prevYaw=yaw;
-    const targetRoll=THREE.MathUtils.clamp(-dYaw/Math.max(dt,1e-3)*1.6,-1.0,1.0);
-    roll+= (targetRoll-roll)*Math.min(1,dt*3);
-    const pitch=-Math.asin(THREE.MathUtils.clamp(dir.y,-1,1));
-    plane.rotation.set(0,0,0); plane.rotation.order='YXZ';
-    plane.rotation.y=yaw; plane.rotation.x=pitch; plane.rotation.z=roll;
-    plane.userData.prop.rotation.z+=dt*60;
-    // trail shift
-    trailPos.copyWithin(3,0,(TRAIL-1)*3);
-    const tail=new THREE.Vector3(0,.2,-2.2).applyEuler(plane.rotation).multiplyScalar(2.1).add(p0);
-    trailPos.set([tail.x,tail.y,tail.z],0);
-    tg.attributes.position.needsUpdate=true;
-  }
-
-  function frame(now){
-    requestAnimationFrame(frame);
-    if(!visible) return;
-    const dt=Math.min(.05,(now-last)/1000); last=now;
-    fit(renderer,camera,canvas);
-    if(!reduceMotion) update(dt);
-    const narrow=canvas.clientWidth<760;
-    const orbit=reduceMotion?0:now*0.00004;
-    const R=narrow?80:68, H=narrow?46:32;
-    camera.position.set(Math.sin(orbit+.35)*R + mx*6, H - my*4, Math.cos(orbit+.35)*R);
-    camera.lookAt(narrow?0:-20, narrow?-14:6, 0);
-    renderer.render(scene,camera);
-  }
-  // Static pose for reduced motion
-  if(reduceMotion){ for(let i=0;i<60;i++) update(1/30); }
-  requestAnimationFrame(frame);
-})();
-
-/* ---------- Aircraft viewer ---------- */
-(function viewer(){
-  const canvas=document.getElementById('model');
-  const renderer=makeRenderer(canvas);
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(35,4/3,.1,100);
-  camera.position.set(5.9,3.2,6.8);
-  lights(scene,.8);
-  const plane=buildAircraft(reflections(renderer)); scene.add(plane);
-  // Gold base ring + shadow
-  const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.26,96),new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.5,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2; ring.position.y=-1.1; scene.add(ring);
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25}));
-  shadow.rotation.x=-Math.PI/2; shadow.position.y=-1.11; shadow.scale.set(1,.55,1); scene.add(shadow);
-
-  const controls=new OrbitControls(camera,canvas);
-  controls.enableDamping=true; controls.enablePan=false; controls.enableZoom=false;
-  controls.autoRotate=!reduceMotion; controls.autoRotateSpeed=1.2;
-  controls.minPolarAngle=.35; controls.maxPolarAngle=1.75;
-  controls.target.set(0,0,0);
-
-  let visible=false, last=performance.now(), t=0;
-  whenVisible(canvas,v=>{visible=v; last=performance.now();});
-  function frame(now){
-    requestAnimationFrame(frame);
-    if(!visible) return;
-    const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt;
-    fit(renderer,camera,canvas);
-    if(!reduceMotion){ plane.userData.prop.rotation.z+=dt*40; plane.position.y=Math.sin(t*1.2)*.08; plane.rotation.z=Math.sin(t*.8)*.04; }
-    controls.update();
-    renderer.render(scene,camera);
-  }
-  requestAnimationFrame(frame);
-})();
-</script>
+<script type="module" src="../assets/scene.js"></script>
 </body>
 </html>
